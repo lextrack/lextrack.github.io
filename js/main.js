@@ -146,9 +146,22 @@ const views = [...document.querySelectorAll('.view')];
 const navLinks = [...document.querySelectorAll('.navbar-nav .nav-link')];
 const brandLink = document.querySelector('.navbar-brand');
 const viewTitles = { games: 'Our games', web: 'Web games', apps: 'Apps', contacto: 'Contact' };
+const viewFocusTargets = {
+  games: '.scene.active .scene-content h2',
+  web: '#web-title',
+  apps: '#apps-title',
+  contacto: '#contacto-title'
+};
 let activeView = null;
 let navigationSequence = 0;
 let cancelPageScroll = null;
+
+function focusView(name) {
+  const target = document.querySelector(viewFocusTargets[name]);
+  if (!target) return;
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
 
 function viewNameFromHash() {
   const name = decodeURIComponent(location.hash.slice(1));
@@ -246,7 +259,7 @@ document.querySelectorAll('[data-play]').forEach((button) => {
   });
 });
 
-function setView(name, scroll = true) {
+function setView(name, scroll = true, focus = false) {
   navigationSequence += 1;
   if (cancelPageScroll) cancelPageScroll();
   views.forEach(clearViewExit);
@@ -279,6 +292,7 @@ function setView(name, scroll = true) {
     startAuto();
   }
   if (scroll) scrollPageTop();
+  if (focus || (scroll && changed)) focusView(name);
 }
 
 async function goToView(name) {
@@ -302,7 +316,7 @@ async function goToView(name) {
     await waitForViewExit(outgoingView);
     if (sequence !== navigationSequence) return;
   }
-  setView(name, false);
+  setView(name, false, true);
   if (name === 'games') startAuto();
 }
 
@@ -368,4 +382,6 @@ copyButton.addEventListener('click', async () => {
   copyStatus.textContent = 'Email copied.';
   setTimeout(() => { copyStatus.textContent = ''; }, 2000);
 });
+
+document.documentElement.classList.add('app-ready');
 
