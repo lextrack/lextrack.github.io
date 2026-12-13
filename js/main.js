@@ -100,8 +100,12 @@ function startAuto() {
 prevButton.addEventListener('click', () => show(current - 1, true));
 nextButton.addEventListener('click', () => show(current + 1, true));
 dots.forEach((dot, i) => dot.addEventListener('click', () => show(i, true)));
-hero.addEventListener('pointerenter', stopAuto);
-hero.addEventListener('focusin', stopAuto);
+hero.addEventListener('pointerenter', pauseAuto);
+hero.addEventListener('pointerleave', startAuto);
+hero.addEventListener('focusin', pauseAuto);
+hero.addEventListener('focusout', (event) => {
+  if (!hero.contains(event.relatedTarget)) startAuto();
+});
 
 let touchStartX = null;
 hero.addEventListener('touchstart', (event) => { touchStartX = event.touches[0].clientX; }, { passive: true });
